@@ -1,0 +1,45 @@
+name: Preprocessing Automation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'obesity_raw.csv'
+      - 'preprocessing/automate_Muhammad-Fariz-Abizar.py'
+      - '.github/workflows/preprocessing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+
+      - name: Run preprocessing
+        run: python preprocessing/automate_Muhammad-Fariz-Abizar.py
+
+      - name: Upload processed dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: obesity-preprocessing
+          path: preprocessing/obesity_preprocessing.csv
+
+      - name: Commit processed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/obesity_preprocessing.csv
+          git diff --staged --quiet || git commit -m "Auto: update preprocessed dataset"
+          git push
